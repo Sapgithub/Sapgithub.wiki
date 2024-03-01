@@ -3,4 +3,8 @@
 The full explanation for this architecture is as follows:
 
 1. This is the first service which pulls all the activities for all customers(like email, phone calls, tasks etc) from Dynamics web api and push to Azure fabric event stream. Once the Event stream is created in fabric that exposes an endpoint which is consumed by the service to push Dynamics activities to Fabric event stream. This event stream dumps the activities to a delta lake on lakehouse.This service can be scheduled to push activities on a schedule like last 24 hours or 7 days
-2. 
+2. Fabric Real time event stream reads the input events from the Dynamics app service
+3. Fabric pipeline writes the real time events to the delta lake table in lakehouse
+4. Hosted service connects to the lake house sql endpoint to retrieve the data and use the OpenAI service to generate the summary prompts and DALLE images. This uses sql adapater on a .NET code. 
+5.The service would then generate summaries of customer interactions in 30 words group by each customer and generate contextual image data and write to a delta lake table in lakehouse
+6. At the end of it we have an Azure function to prepare a REST API service which could be consumed by any client. Also, I have built a logic app HTTP connector.The azure function code is also shared in the repo
